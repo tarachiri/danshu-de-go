@@ -64957,28 +64957,6 @@
     "walk_duration_min": 3,
     "meetings": [
       {
-        "meeting_id": 1003,
-        "name": "行橋",
-        "day_of_week": "月",
-        "week_of_month": "1",
-        "start_time": "19:00",
-        "end_time": "21:00",
-        "meeting_type": "",
-        "family_meeting": 0,
-        "event_date": "",
-        "recurrence": "第1月曜",
-        "next_date": "2026-12-07",
-        "next_date_2": "2027-01-04",
-        "date_basis": "official_schedule_calculated",
-        "date_source_type": "official_site",
-        "date_source_url": "https://www.zdrfukuoka.jp/",
-        "date_source_published_at": "",
-        "has_exception": false,
-        "exc_type": "",
-        "exc_note": "",
-        "petit_hp_url": "/chiiki/kyushu/fukuoka/org-802/"
-      },
-      {
         "meeting_id": 1307,
         "name": "定例会",
         "day_of_week": "月",
@@ -65021,6 +64999,28 @@
         "exc_type": "",
         "exc_note": "",
         "petit_hp_url": "/chiiki/kyushu/fukuoka/org-822/"
+      },
+      {
+        "meeting_id": 1003,
+        "name": "行橋",
+        "day_of_week": "月",
+        "week_of_month": "3",
+        "start_time": "19:00",
+        "end_time": "21:00",
+        "meeting_type": "",
+        "family_meeting": 0,
+        "event_date": "",
+        "recurrence": "第3月曜",
+        "next_date": "2026-12-21",
+        "next_date_2": "2027-01-18",
+        "date_basis": "official_schedule_calculated",
+        "date_source_type": "official_site",
+        "date_source_url": "https://www.zdrfukuoka.jp/",
+        "date_source_published_at": "",
+        "has_exception": false,
+        "exc_type": "",
+        "exc_note": "",
+        "petit_hp_url": "/chiiki/kyushu/fukuoka/org-802/"
       }
     ],
     "has_exception": false,
@@ -65029,10 +65029,10 @@
     "fallback_schedule": "第1･3･4･5 月曜日 19:30～21:30 第2 月曜日 19:30～21:30",
     "fallback_next_date": "",
     "next_date": "2026-12-07",
-    "meeting_name": "行橋",
+    "meeting_name": "定例会",
     "start_time": "19:00",
-    "end_time": "21:00",
-    "recurrence": "第1月曜"
+    "end_time": "",
+    "recurrence": "第1・第2・第3・第4・第5月曜"
   },
   {
     "id": 1476,
