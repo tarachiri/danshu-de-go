@@ -44301,7 +44301,7 @@
         "meeting_id": 3094,
         "name": "安城(定例)",
         "day_of_week": "土",
-        "week_of_month": "2,3,-1",
+        "week_of_month": "1,2,3,-1",
         "start_time": "19:00",
         "end_time": "20:45",
         "meeting_type": "",
