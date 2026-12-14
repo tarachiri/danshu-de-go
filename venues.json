@@ -12628,6 +12628,28 @@
         "petit_hp_url": "/chiiki/kanto/saitama/org-461/"
       },
       {
+        "meeting_id": 7027,
+        "name": "★会場＋web【会場変更】埼玉中央【浦和昼例会】",
+        "day_of_week": "水",
+        "week_of_month": "3",
+        "start_time": "13:30",
+        "end_time": "15:00",
+        "meeting_type": "通常",
+        "family_meeting": 0,
+        "event_date": "",
+        "recurrence": "第3水曜",
+        "next_date": "2026-12-16",
+        "next_date_2": "2027-01-20",
+        "date_basis": "recurrence_calculated",
+        "date_source_type": "recurrence",
+        "date_source_url": "",
+        "date_source_published_at": "",
+        "has_exception": true,
+        "exc_type": "reschedule",
+        "exc_note": "★会場＋web【会場変更】埼玉中央【浦和昼例会】 | 13:30~15:00 | さいたま市市民活動サポートセンター, 日本、〒330-0055 埼玉県さいたま市浦和区東高砂町１１−１",
+        "petit_hp_url": ""
+      },
+      {
         "meeting_id": 159,
         "name": "さいたま例会",
         "day_of_week": "",
