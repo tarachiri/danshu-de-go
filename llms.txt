@@ -31,6 +31,7 @@
 - [使い方ガイド](https://dansyu-go.nukadokonokai.com/docs/manual.html)
 - [よくある質問](https://dansyu-go.nukadokonokai.com/docs/faq.html)
 - [開発ブログ](https://dansyu-go.nukadokonokai.com/blog/)
+- [AIコネクタ](https://dansyu-go.nukadokonokai.com/ai-connector/) - ChatGPT・Claudeで断酒例会を調べるコネクタ（MCP、読み取り専用・認証なし）追加用URL: https://dansyu-go.nukadokonokai.com/mcp
 
 ## データについて
 

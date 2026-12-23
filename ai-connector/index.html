@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIコネクタ｜ChatGPT・Claudeで断酒例会を調べる｜断酒でGO!!</title>
+  <meta name="description" content="ChatGPTやClaudeに断酒でGO!!のコネクタを追加すると、会話の中で全国の断酒会例会を調べられます。追加用URLと、ChatGPT・Claude別の追加手順を掲載しています。読み取り専用・認証なし・無料です。">
+  <link rel="canonical" href="https://dansyu-go.nukadokonokai.com/ai-connector/">
+  <meta property="og:title" content="AIコネクタ｜ChatGPT・Claudeで断酒例会を調べる｜断酒でGO!!">
+  <meta property="og:description" content="ChatGPTやClaudeにURLを1つ追加するだけで、会話の中で全国の断酒会例会を調べられます。読み取り専用・認証なし・無料。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dansyu-go.nukadokonokai.com/ai-connector/">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://dansyu-go.nukadokonokai.com/ogp.png">
+  <meta property="og:image:alt" content="断酒でGO!! 全国断酒会例会場マップ">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AIコネクタ｜ChatGPT・Claudeで断酒例会を調べる｜断酒でGO!!">
+  <meta name="twitter:image" content="https://dansyu-go.nukadokonokai.com/ogp.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "ChatGPTで断酒例会を調べられますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "調べられます。ChatGPTのプラグイン追加画面で、断酒でGO!!のコネクタURL https://dansyu-go.nukadokonokai.com/mcp をカスタムMCPサーバーとして追加すると、会話の中で全国の断酒会例会を検索できます。"}
+      },
+      {
+        "@type": "Question",
+        "name": "Claudeで断酒例会を調べられますか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "調べられます。Claudeのカスタムコネクタに断酒でGO!!のコネクタURL https://dansyu-go.nukadokonokai.com/mcp を追加すると、会話の中で全国の断酒会例会を検索できます。Freeプランでも追加できます（カスタムコネクタ1つまで）。"}
+      },
+      {
+        "@type": "Question",
+        "name": "料金や登録は必要ですか？",
+        "acceptedAnswer": {"@type": "Answer", "text": "断酒でGO!!のコネクタは無料で、認証（ログイン）も不要です。読み取り専用で、例会情報を検索するだけです。"}
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy:#16213e;
+      --red:#c0392b;
+      --bg:#f6f7f9;
+      --ink:#222;
+      --muted:#5d6470;
+      --line:#dfe3e8;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+      font-size:18px;
+      line-height:1.75;
+    }
+    header { background:var(--navy); color:#fff; padding:12px 16px; }
+    header a { display:inline-flex; align-items:center; min-height:40px; padding:7px 14px; border:1px solid rgba(255,255,255,.35); border-radius:999px; color:#fff; font-size:16px; font-weight:700; text-decoration:none; }
+    main { width:min(760px, calc(100% - 24px)); margin:24px auto 48px; }
+    .panel {
+      background:#fff;
+      border-radius:12px;
+      padding:clamp(20px,5vw,40px);
+      box-shadow:0 3px 16px rgba(22,33,62,.08);
+    }
+    h1 { margin:0 0 14px; font-size:clamp(26px,7vw,38px); line-height:1.35; }
+    h2 { margin:34px 0 8px; padding-bottom:6px; border-bottom:2px solid var(--line); font-size:24px; line-height:1.45; }
+    p { margin:10px 0; }
+    ul, ol { padding-left:1.4em; }
+    li + li { margin-top:8px; }
+    a { color:#9b2c22; text-underline-offset:3px; }
+    .lead { color:var(--muted); font-size:19px; }
+    .urlbox { background:#f1f4f8; border-radius:10px; padding:16px; margin:16px 0; }
+    .urlbox code { display:block; font-size:17px; word-break:break-all; margin-bottom:10px; }
+    .copybtn {
+      min-height:44px; padding:8px 20px; border:0; border-radius:999px;
+      background:var(--navy); color:#fff; font-size:16px; font-weight:700; cursor:pointer;
+    }
+    .note { background:#fdf6ec; border:1px solid #ecd9b8; border-radius:10px; padding:14px 16px; }
+    .date { margin-top:32px; color:var(--muted); }
+    footer { text-align:center; color:var(--muted); font-size:15px; padding:0 16px 40px; }
+  </style>
+</head>
+<body>
+<header>
+  <a href="/">断酒でGO!! トップへ戻る</a>
+</header>
+<main>
+  <div class="panel">
+    <h1>AIコネクタ<br>ChatGPT・Claudeで断酒例会を調べる</h1>
+    <p class="lead">ChatGPTやClaudeに、断酒でGO!!のコネクタURLを1つ追加すると、会話の中で全国の断酒会例会を調べられるようになります。「近くの例会を教えて」「今日行ける家族会はある？」と聞くだけです。</p>
+
+    <ul>
+      <li>読み取り専用。例会を検索するだけで、書き込みはしません</li>
+      <li>認証（ログイン）なし。パスワードやキーは要りません</li>
+      <li>無料です</li>
+    </ul>
+
+    <h2>追加用URL</h2>
+    <div class="urlbox">
+      <code id="mcp-url">https://dansyu-go.nukadokonokai.com/mcp</code>
+      <button class="copybtn" type="button" id="copy-btn">URLをコピー</button>
+    </div>
+    <p>このURLを、下の手順でChatGPTまたはClaudeに追加してください。追加はパソコンのブラウザで行います。</p>
+
+    <h2>ChatGPTへの追加手順</h2>
+    <ol>
+      <li>パソコンのブラウザでChatGPTを開いてログインする</li>
+      <li>アドレス欄に <code>chatgpt.com/plugins</code> と打って開く</li>
+      <li>画面の「＋」ボタンを押す</li>
+      <li><strong>Add custom MCP server</strong>（カスタムMCPサーバーを追加）を押す</li>
+      <li>名前の欄に <code>断酒でGO</code> と入れる</li>
+      <li><strong>Connection</strong>（接続）で <strong>Server URL</strong>（サーバーURL）が選ばれていることを確認する（<strong>Tunnel</strong> は選ばない）</li>
+      <li>URLの欄に上のURLを貼る。最後が <code>/mcp</code> で終わっているか、前後に空白がないかを見る</li>
+      <li>認証の選択で <strong>No authentication</strong>（認証なし）を選ぶ</li>
+      <li><strong>I understand and want to continue</strong>（理解した、続ける）にチェックを入れる</li>
+      <li><strong>Create as a plugin</strong>（プラグインとして作成）を押す</li>
+      <li>道具の一覧に <code>search_meetings</code>、<code>nearby_meetings</code>、<code>get_meeting</code>、<code>today_meetings</code> の4つが並べば成功</li>
+      <li><strong>Install</strong>（インストール）が出たら押す</li>
+      <li>新しい会話を開き、入力欄に <code>@</code> と打って「断酒でGO」を選んでから質問する</li>
+    </ol>
+    <p>「＋」を押しても <strong>Add custom MCP server</strong> が出ない場合は、スマホアプリではなくパソコンのブラウザで開いているか確認してください。アカウントのプランによっては使えない場合があります。</p>
+
+    <h2>Claudeへの追加手順</h2>
+    <ol>
+      <li>パソコンのブラウザでClaude（claude.ai）を開いてログインする</li>
+      <li>左側のメニューから <strong>Customize</strong>（カスタマイズ）を押す。画面によっては <strong>Plugins</strong>（プラグイン）と表示されます</li>
+      <li><strong>Connectors</strong>（コネクタ）を押して一覧を開く</li>
+      <li><strong>Add</strong>（追加）ボタンを押す</li>
+      <li><strong>Add custom connector</strong>（カスタムコネクタを追加）を押す。メニューが <strong>Custom</strong> → <strong>Web</strong> の形だったら、その順に押す</li>
+      <li>名前の欄に <code>断酒でGO</code> と入れる</li>
+      <li>URLの欄に上のURLを貼る。最後が <code>/mcp</code> で終わっているか、前後に空白がないかを見る</li>
+      <li><strong>Continue</strong>（続ける）が出たら押す</li>
+      <li>サインインの選択では <strong>No sign-in</strong>（サインインなし）を選ぶ。自動で選ばれていたらそのままにする</li>
+      <li><strong>Add</strong>（追加）を押す。一覧に「断酒でGO」が増えたら成功</li>
+      <li><strong>Connect</strong>（接続）ボタンが出たら押す</li>
+      <li>新しい会話を開き、入力欄の「＋」ボタンから「断酒でGO」のスイッチがオンになっているか確認して質問する</li>
+    </ol>
+    <p>Freeプランでも追加できますが、カスタムコネクタは1つまでです。Team／Enterpriseプランでは組織の管理者だけが追加できます。</p>
+
+    <h2>聞き方の例</h2>
+    <ul>
+      <li>「福生市の近くの断酒例会を教えて」</li>
+      <li>「今日、東京都で行ける家族会はある？」</li>
+      <li>「立川本部例会の次の開催日と会場を教えて」</li>
+      <li>「女性だけの例会を神奈川県で探して」</li>
+    </ul>
+    <p>答えには公式リンクが付きます。次回日が決まっていない例会は「次回未定」と答えます。推測で日付を作ることはありません。</p>
+
+    <h2>大切なお願い</h2>
+    <div class="note">
+      <p>例会の開催日・会場は変更されることがあります。行く前に、答えに付いた公式リンク先で最終確認をお願いします。</p>
+      <p>このコネクタが返すのは、断酒でGO!!で公開している例会情報だけです。個人情報は含まれません。現在地の緯度経度も受け取りません。近くの例会を探すときは、市区町村名や駅名で聞いてください。</p>
+    </div>
+
+    <h2>問い合わせ先</h2>
+    <ul>
+      <li>運営：断酒でGO!!（間島健太）</li>
+      <li>ウェブサイト：<a href="https://dansyu-go.nukadokonokai.com/">https://dansyu-go.nukadokonokai.com/</a></li>
+      <li>メール：<a href="mailto:nukadokonokai@gmail.com">nukadokonokai@gmail.com</a></li>
+      <li><a href="/privacy/">プライバシーポリシー</a></li>
+    </ul>
+
+    <p class="date">公開日：2026年12月23日</p>
+  </div>
+</main>
+<footer>
+  <p><a href="/">断酒でGO!! 全国の断酒会例会場マップ</a></p>
+</footer>
+<script>
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    var url = document.getElementById('mcp-url').textContent.trim();
+    var btn = this;
+    function done() { btn.textContent = 'コピーしました'; setTimeout(function () { btn.textContent = 'URLをコピー'; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt('このURLをコピーしてください', url); });
+    } else {
+      window.prompt('このURLをコピーしてください', url);
+    }
+  });
+</script>
+</body>
+</html>
