@@ -94,58 +94,67 @@ function isCurrentCalendarMonth(dateText) {
   return dateText.slice(0, 7) === PinSchedule.jstNow().date.slice(0, 7);
 }
 
-// ピンスタイル
-function getStyle(v) {
-  const label = getDateLabel(v.next_date);
-  const specialEvent = SpecialEvents.findForVenue(v);
-  if (label === 'today' && PinSchedule.isDayMeeting(v.start_time)) {
-    return {
-      color: '#2471A3', size: 28,
-      cls: specialEvent ? 'pin-today pin-special pin-special-soon' : 'pin-today',
-      symbol: specialEvent ? specialEvent.icon : ''
-    };
-  }
-  if (label === 'today') {
-    return {
-      color: '#C0392B', size: 28,
-      cls: specialEvent ? 'pin-today pin-special pin-special-soon' : 'pin-today',
-      symbol: specialEvent ? specialEvent.icon : ''
-    };
-  }
-  if (specialEvent) {
-    return {
-      color: specialEvent.is_soon ? '#E0A000' : '#B8860B',
-      size: specialEvent.is_soon ? 27 : 23,
-      cls: specialEvent.is_soon ? 'pin-special pin-special-soon' : 'pin-special',
-      symbol: specialEvent.icon
-    };
-  }
-  if (label === 'tomorrow') return { color: '#D35400', size: 26, cls: '' };
-  if (label === 'dayafter') return { color: '#E8857A', size: 21, cls: '' };
-  // その他→エリアカラー
-  const areaColor = (v.meetings && v.meetings.length > 0)
-    ? (AREA_COLORS[v.prefecture] || '#555')
-    : '#5DADE2';
-  return { color: areaColor, size: 15, cls: '' };
+
+/* iPhone 0.9.16 pin specification, shared by browser and LINE. */
+function dgoPinCategory(m){
+  const explicit=String(m.categoryRaw||m.category||'');
+  if(['家族','女性','相談会','本人向け'].includes(explicit))return explicit;
+  const n=String(m.displayMeetingName||m.name||m.meeting_name||'');
+  if(m.family||[true,1,'1'].includes(m.family_meeting)||m.meeting_type==='家族会'||n.includes('家族')||n.includes('白菊'))return '家族';
+  if(['女性','婦人','アメシスト','ぴぁトーク','オリーブの会','ひまわり'].some(k=>n.includes(k)))return '女性';
+  if(n.includes('相談'))return '相談会';
+  return '本人向け';
+}
+function dgoPinSpec(date,start,category,today,special=null,warning=false){
+  const delta=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000):null;
+  const colors=['#BF382B','#E06659','#F29E94'],opacity=[1,.78,.55];
+  const hour=/^(\d{1,2}):\d{2}$/.exec(String(start||''));
+  const night=hour&&Number(hour[1])>=17;
+  let color='#74818B',alpha=.65;
+  if(delta!==null&&delta>=0&&delta<=2){color=colors[delta];alpha=opacity[delta];}
+  else if(special){color=special.is_soon?'#E0A000':'#B8860B';alpha=1;}
+  return {color,alpha,border:!!hour&&!night,borderColor:hour&&!night?'#1976D2':null,category,special:special?({learning:'📖',celebration:'🎊',outreach:'🤝',fellowship:'🌿',other:'📅'}[special.kind]||'📅'):'',warning:!!warning};
+}
+function dgoPinMarkup(s){
+  const marks={
+    '家族':'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#FFD933" d="M1 7.2 8 1l7 6.2-2 0v7H9.5v-4h-3v4H3v-7Z"/></svg>',
+    '女性':'<svg viewBox="0 0 16 16" aria-hidden="true"><g fill="#FF73BF" stroke="#fff" stroke-width=".55"><ellipse cx="8" cy="4.2" rx="3" ry="4"/><ellipse cx="8" cy="4.2" rx="3" ry="4" transform="rotate(72 8 8)"/><ellipse cx="8" cy="4.2" rx="3" ry="4" transform="rotate(144 8 8)"/><ellipse cx="8" cy="4.2" rx="3" ry="4" transform="rotate(216 8 8)"/><ellipse cx="8" cy="4.2" rx="3" ry="4" transform="rotate(288 8 8)"/></g><circle cx="8" cy="8" r="2.3" fill="#FFD933"/></svg>',
+    '相談会':'<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#73D9FF" d="M3 1.5h10a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5H7l-4 3v-3A2.5 2.5 0 0 1 .5 10V4A2.5 2.5 0 0 1 3 1.5Z"/><path stroke="#24697f" stroke-width="1" d="M4 5h8M4 8h6"/></svg>'
+  };
+  return '<span class="dgo-pin" style="--pin-color:'+s.color+';--pin-alpha:'+s.alpha+'"><span class="dgo-pin-fill"></span>'+(s.border?'<span class="dgo-pin-border" style="border-color:'+s.borderColor+'"></span>':'')+(marks[s.category]?'<span class="dgo-pin-mark">'+marks[s.category]+'</span>':'')+(s.special?'<span class="dgo-pin-special">'+s.special+'</span>':'')+(s.warning?'<span class="dgo-pin-warning">!</span>':'')+'</span>';
+}
+function dgoPinIcon(spec){return L.divIcon({html:dgoPinMarkup(spec),className:'dgo-pin-icon',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]});}
+function addDgoPinLegend(map,extended=false){
+  const key='dgo-iphone-pin-legend-collapsed-v1';let closed=false;
+  try{closed=localStorage.getItem(key)==='true';}catch{}
+  const c=L.control({position:'bottomleft'});
+  c.onAdd=function(){
+    const wrap=L.DomUtil.create('div','dgo-map-legend');
+    const b=document.createElement('button'); b.type='button';
+    const demo=(date,start,category)=>dgoPinMarkup(dgoPinSpec(date,start,category,'2030-01-01'));
+    const item=(pin,text)=>'<span class="dgo-legend-item">'+pin+'<span>'+text+'</span></span>';
+    const today=demo('2030-01-01','10:00','本人向け');
+    const tomorrow=demo('2030-01-02','10:00','本人向け');
+    const after=demo('2030-01-03','10:00','本人向け');
+    const night=demo('2030-01-01','17:00','本人向け');
+    const fam=demo('2030-01-01','10:00','家族'),women=demo('2030-01-01','10:00','女性'),help=demo('2030-01-01','10:00','相談会');
+    const future=demo('2030-01-05','10:00','本人向け');
+    const gold=dgoPinMarkup(dgoPinSpec('2030-01-05','10:00','本人向け','2030-01-01',{kind:'celebration',is_soon:true}));
+    const warn=dgoPinMarkup(dgoPinSpec('2030-01-01','10:00','本人向け','2030-01-01',null,true));
+    const body='<span class="dgo-legend-body"><span class="dgo-legend-row">'+item(today,'今日')+item(tomorrow,'明日')+item(after,'明後日')+'</span><span class="dgo-legend-row">'+item(today,'昼・青枠')+item(night,'夜・不明・枠なし')+'</span><span class="dgo-legend-row">'+item(fam,'家族')+item(women,'女性')+item(help,'相談')+'</span><span class="dgo-legend-row">'+item(future,'その他・未定')+(extended?item(gold,'特別行事'):item(warn,'要確認'))+'</span></span>';
+    function refresh(){b.setAttribute('aria-expanded',String(!closed));b.setAttribute('aria-label',closed?'凡例を表示':'凡例を折りたたむ');wrap.classList.toggle('dgo-legend-collapsed',closed);b.innerHTML=closed?'凡例 ›':body+'<span class="dgo-legend-arrow" aria-hidden="true">‹</span>';}
+    b.addEventListener('click',()=>{closed=!closed;try{localStorage.setItem(key,String(closed));}catch{}refresh();});
+    wrap.append(b);refresh();L.DomEvent.disableClickPropagation(wrap);L.DomEvent.disableScrollPropagation(wrap);return wrap;
+  };
+  c.addTo(map);return c;
 }
 
 function makeIcon(v) {
-  const s = getStyle(v);
-  return L.divIcon({
-    html: `<div class="special-pin-wrap"><div class="${s.cls}" style="
-      width:${s.size}px;height:${s.size}px;
-      background:${s.color};
-      border:2px solid rgba(255,255,255,0.8);
-      border-radius:50% 50% 50% 0;
-      transform:rotate(-45deg);
-      box-shadow:0 2px 6px rgba(0,0,0,0.4);
-    "></div>${s.symbol ? `<span class="special-pin-symbol" aria-hidden="true">${s.symbol}</span>` : ''}</div>`,
-    iconSize: [s.size, s.size],
-    iconAnchor: [s.size/2, s.size],
-    popupAnchor: [0, -s.size],
-    className: ''
-  });
+ const event=SpecialEvents.findForVenue(v);
+ const m=v.effective_meeting||(v.meetings&&v.meetings[0])||v;
+ return dgoPinIcon(dgoPinSpec(v.next_date,v.start_time,dgoPinCategory(m),PinSchedule.jstNow().date,event));
 }
+addDgoPinLegend(map,true);
 
 function formatDate(d) {
   if (!d) return '';

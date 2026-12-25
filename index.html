@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 </noscript>
-<link rel="stylesheet" href="style.css?v=20260929a">
+<link rel="stylesheet" href="style.css?v=20261225-no-white">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B1YCK7W6XG"></script>
 <script src="js/analytics.js"></script>
 </head>
@@ -244,6 +244,10 @@
     .sp-family-copy small { font-size: 11px; color: rgba(255,248,232,.7); line-height: 1.5; }
     .sp-family-arrow { color: #f4c463; font-size: 20px; }
 
+    /* PORTAL_SERVICES_START */
+    .sp-added{width:100%;margin:4px 0 0;padding-top:18px;border-top:1px solid #b48c505e;display:flex;flex-direction:column;gap:9px}.sp-added h2{font-size:18px;font-weight:600;letter-spacing:.09em;text-align:center;color:#f0e8d0}.sp-added-caption{font-size:13px;color:#e1d8c4;text-align:center;margin:0 0 3px}.sp-portal-link{display:grid;grid-template-columns:37px 1fr auto;gap:9px;align-items:center;border:1px solid #b48c5080;border-radius:15px;padding:12px 11px;background:#ffffff08;text-align:left;width:100%;min-height:70px;color:#fff8e8;cursor:pointer}.sp-portal-link strong{font-size:17px;font-weight:600;display:block;line-height:1.35}.sp-portal-link small{display:block;font-size:12px;color:#e7dfce;line-height:1.45;margin-top:5px}.sp-portal-link .sp-portal-icon{text-align:center;font-size:25px}.sp-portal-stage{font-family:system-ui,sans-serif;font-size:10px;color:#ffdfa1;font-weight:650;border-radius:5px;border:1px solid #b48c5066;background:#b48c5022;padding:3px 5px;white-space:nowrap}.sp-portal-link.support{background:#1d5d4a25;border-color:#6da68b8c}.sp-portal-link.online{background:#23477938;border-color:#7b9cce80}.sp-portal-link.line{border-color:#429b6c80;grid-template-columns:37px 1fr}.sp-portal-icon.line-icon{font-family:system-ui,sans-serif;background:#087b43;color:white;border-radius:8px;font-size:11px;font-weight:800;padding:8px 0}
+    .sp-portal-link{font-family:inherit;text-decoration:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}.sp-portal-link:focus-visible{outline:3px solid #fff;outline-offset:3px}.sp-added h2,.sp-added-caption{margin:0}.sp-portal-dialog{width:min(90vw,440px);max-width:90vw;box-sizing:border-box;padding:24px;border:1px solid #b48c5080;border-radius:20px;background:#22223c;color:#f0e8d0;box-shadow:0 18px 60px #0006}.sp-portal-dialog::backdrop{background:#070714b5}.sp-portal-dialog h2{font-size:22px;margin:0 0 10px}.sp-portal-dialog p,.sp-portal-dialog li{font-size:16px;line-height:1.7}.sp-portal-dialog button,.sp-portal-dialog a{display:block;width:100%;box-sizing:border-box;padding:14px;margin-top:14px;border:1px solid #b48c50;border-radius:12px;background:#b48c5022;color:#f0e8d0;text-align:center;cursor:pointer;text-decoration:none}.sp-portal-dialog button{font:inherit}.sp-portal-dialog a:focus-visible,.sp-portal-dialog button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-width:340px){#splash-overlay{padding-inline:12px}.sp-portal-link{grid-template-columns:30px 1fr auto;gap:5px;padding-inline:8px}.sp-portal-link.line{grid-template-columns:30px 1fr}.sp-portal-link strong{font-size:16px}}
+    /* PORTAL_SERVICES_END */
     .sp-message-block {
       width: 100%; max-width: 320px;
       margin-top: 22px;
@@ -343,14 +347,6 @@
   </div>
 
   <div class="sp-divider"></div>
-  <!-- 例会占い（進捗完了後に表示。同意ボタンとは独立した別アクション） -->
-  <div class="sp-uranai-area" id="sp-uranai-area">
-    <button type="button" class="sp-uranai-btn" id="sp-uranai-btn" onclick="window.DanshuUranai && window.DanshuUranai.run()">
-      <span class="sp-uranai-icon">🔮</span>
-      <span>例会占い（今いる場所から20km以内・近い順に5件）</span>
-    </button>
-    <div id="sp-uranai-result"></div>
-  </div>
 
 
   <!-- プログレスバー -->
@@ -380,14 +376,20 @@
       <span class="sp-btn-text">同意して始める</span>
       <span class="sp-btn-arrow">→</span>
     </div>
-    <button type="button" class="sp-family-btn" onclick="startFamilyMap()">
-      <span class="sp-family-icon" aria-hidden="true">👪</span>
-      <span class="sp-family-copy">
-        <strong>ご家族の方へ</strong>
-        <small>30日以内の家族会と特別イベントを探す</small>
-      </span>
-      <span class="sp-family-arrow" aria-hidden="true">→</span>
-    </button>
+    <!-- PORTAL_MENU_START -->
+<section class="sp-added" aria-labelledby="sp-service-title">
+  <h2 id="sp-service-title">断酒でGO!! 総合受付</h2>
+  <p class="sp-added-caption">例会検索以外のサービスはこちら</p>
+  <a class="sp-portal-link line" href="https://miniapp.line.me/2013420030-RQxYPRFD"><span class="sp-portal-icon line-icon" aria-hidden="true">LINE</span><span><strong>LINEミニアプリ</strong><small>いつものLINEから例会を検索</small></span></a>
+  <a class="sp-portal-link line" href="https://line.me/R/ti/p/@867qlgsx"><span class="sp-portal-icon line-icon" aria-hidden="true">LINE</span><span><strong>LINE公式アカウント</strong><small>友だち追加・ご利用案内</small></span></a>
+  <button class="sp-portal-link online" type="button" onclick="document.getElementById('sp-portal-online').showModal()"><span class="sp-portal-icon" aria-hidden="true">🎙️</span><span><strong>オンライン例会</strong><small>開催予定・音声で参加</small></span><span class="sp-portal-stage">準備中</span></button>
+  <button class="sp-portal-link" type="button" onclick="document.getElementById('sp-portal-native').showModal()"><span class="sp-portal-icon" aria-hidden="true">📱</span><span><strong>スマホアプリ</strong><small>iPhone・Android</small></span><span class="sp-portal-stage">準備中</span></button>
+  <button class="sp-portal-link support" type="button" onclick="document.getElementById('sp-portal-support').showModal()"><span class="sp-portal-icon" aria-hidden="true">📈</span><span><strong>GOサポート</strong><small>お気に入り・参加予定・断酒メーター</small></span><span class="sp-portal-stage">準備中</span></button>
+</section>
+    <dialog id="sp-portal-online" class="sp-portal-dialog" aria-labelledby="sp-portal-online-title"><h2 id="sp-portal-online-title">オンライン例会</h2><p>離れた場所から音声で例会に参加するサービス。開催予定・入室・司会枠予約の入口を設けます。</p><p>現在準備中です。</p><form method="dialog"><button>総合受付に戻る</button></form></dialog>
+    <dialog id="sp-portal-native" class="sp-portal-dialog" aria-labelledby="sp-portal-native-title"><h2 id="sp-portal-native-title">スマホアプリ</h2><p>iPhone版とAndroid版は配信準備中です。公開されるまではWeb版・LINEミニアプリをご利用ください。</p><a href="https://miniapp.line.me/2013420030-RQxYPRFD">LINEミニアプリ</a><form method="dialog"><button>総合受付に戻る</button></form></dialog>
+    <dialog id="sp-portal-support" class="sp-portal-dialog" aria-labelledby="sp-portal-support-title"><h2 id="sp-portal-support-title">GOサポート</h2><p>お気に入り例会から参加予定を管理し、対応スマホのGOサポートアプリで例会参加を記録する仕組みです。</p><ul><li>お気に入り例会・参加予定</li><li>断酒メーター・参加履歴</li><li>位置情報を端末で判定する自動記録</li></ul><p>現在準備中です。</p><form method="dialog"><button>総合受付に戻る</button></form></dialog>
+    <!-- PORTAL_MENU_END -->
     <div class="sp-message-block">
       <p>酒を止めて生きることで、本当の自分を取り戻してほしい。ただそれだけを考えて、断酒でGO!!を作りました。</p>
       <p>断酒会に参加して、酒のない生き方を取り戻してもらうためにはどうしたらいいか。みんなが例会に参加できない理由は何だろうか——そう向き合った結果、たどり着いたのは意外にシンプルなことでした。例会がいつどこで開催されているのか、わからない。それが根本原因の一つだったんです。</p>
@@ -548,15 +550,15 @@ function splashClose() {
 <div id="legend" style="background:#16213e; border-bottom:1px solid #0f3460; padding:6px 12px;">
   <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
     <div class="legend-item" style="flex-shrink:0;">
-      <div class="legend-dot" style="width:11px;height:11px;background:#C0392B;"></div>
+      <div class="legend-dot" style="width:11px;height:11px;background:#BF382B;"></div>
       <span style="font-size:15px;">今日<span id="count-today">0</span>件</span>
     </div>
     <div class="legend-item" style="flex-shrink:0;">
-      <div class="legend-dot" style="width:11px;height:11px;background:#D35400;"></div>
+      <div class="legend-dot" style="width:11px;height:11px;background:#E06659;opacity:.78;"></div>
       <span style="font-size:15px;">明日<span id="count-tomorrow">0</span>件</span>
     </div>
     <div class="legend-item" style="flex-shrink:0;">
-      <div class="legend-dot" style="width:11px;height:11px;background:#F39C12;"></div>
+      <div class="legend-dot" style="width:11px;height:11px;background:#F29E94;opacity:.55;"></div>
       <span style="font-size:15px;">明後日<span id="count-dayafter">0</span>件</span>
     </div>
   </div>
@@ -709,7 +711,7 @@ function splashClose() {
 <script src="js/pin-schedule.js?v=20260925b"></script>
 <script src="js/special-events.js?v=20260924b"></script>
 <script src="js/family-map.js?v=20260929a"></script>
-<script src="app.js?v=20261112a"></script>
+<script src="app.js?v=20261225-no-white"></script>
 <script src="js/menu.js?v=20260912d"></script>
 <script>
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js"); }
