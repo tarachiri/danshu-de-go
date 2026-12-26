@@ -255,6 +255,11 @@ function buildPopup(v) {
     ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}" target="_blank" class="popup-link map-link" style="color:#000">🗺️経路を<br>調べる</a>`
     : '';
 
+  // ── 連続404時の案内文言（公式リンクの代わり） ──
+  const infoNotice = v.info_notice
+    ? `<div class="popup-verify">ℹ️ ${v.info_notice}</div>`
+    : '';
+
   // ── needs_verification 警告（会場単位） ──────────
   let verifyNotice = '';
   if (Number(v.needs_verification) === 1) {
@@ -349,6 +354,7 @@ function buildPopup(v) {
             style="background:${badgeColors[headLabel]}">${badgeTexts[headLabel]}</span>
       <div class="popup-name">🏢 ${v.facility_name || headName}${currentMonthMeetings && currentMonthMeetings.length > 1 ? '<span class="meeting-count-badge">' + currentMonthMeetings.length + '件</span>' : ''}</div>
       ${addr ? `<div class="popup-address">📍 ${addr}</div>` : ''}
+      ${infoNotice}
       ${verifyNotice}
       <div class="meetings-list">
         ${meetingsHTML}
@@ -476,6 +482,10 @@ function buildSheetContent(v) {
       </div>`;
   }
 
+  const infoNoticeBanner = v.info_notice
+    ? `<div class="sheet-verify-banner">ℹ️ ${v.info_notice}</div>`
+    : '';
+
   const hasFallbackSchedule = Boolean(
     v.fallback_meeting_name || v.fallback_next_date || v.fallback_schedule
   );
@@ -509,6 +519,7 @@ function buildSheetContent(v) {
     <div class="sheet-venue-badge">${venueBadgeLabel}</div>
     <div class="sheet-title">🏢 ${v.facility_name || '会場'}</div>
     ${addr ? `<div class="sheet-address">📍 ${addr}</div>` : ''}
+    ${infoNoticeBanner}
     ${verifyBanner}
     ${meetingsSection}
     ${eventSection}
