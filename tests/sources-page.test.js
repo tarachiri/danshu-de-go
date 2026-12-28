@@ -39,3 +39,17 @@ test('canonicalと主要内部リンクを備える', () => {
     assert.match(HTML, new RegExp(`href="${route.replaceAll('/', '\\/')}"`));
   }
 });
+
+test('断酒会公式サイト40団体を都道府県別に掲載し、未確認県を明記する', () => {
+  const official = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'official_danshu_sites.json'), 'utf8'));
+  assert.equal(official.sites.length, 40);
+  for (const site of official.sites) assert.match(HTML, new RegExp(site.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal((HTML.match(/公式サイト未確認/g) || []).length, 20);
+  assert.match(HTML, /仮サイト（新組織構築中）/);
+  assert.match(HTML, /高知県断酒連合会の構成団体/);
+});
+
+test('リンク切れと確定した参照元を掲載しない', () => {
+  const { BROKEN_SOURCE_URLS } = require('../scripts/generate_sources_page');
+  for (const url of BROKEN_SOURCE_URLS) assert.doesNotMatch(HTML, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+});
