@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-28",
+  "checkedAt": "2026-12-29",
   "sites": [
     {
       "prefecture": "北海道",
@@ -117,6 +117,11 @@
       "url": "https://sakaishi.fudanshu.com/"
     },
     {
+      "prefecture": "大阪府",
+      "name": "豊中市断酒会",
+      "url": "https://dansyukaitoyonaka.jimdosite.com/"
+    },
+    {
       "prefecture": "兵庫県",
       "name": "特定非営利活動法人兵庫県断酒会",
       "url": "http://hyogo-dansyu.sakura.ne.jp/"
@@ -178,6 +183,17 @@
       "url": "https://tokushimaken-dansyukai.or.jp/"
     },
     {
+      "prefecture": "香川県",
+      "name": "公益社団法人香川県断酒会",
+      "url": "https://www.kagawa-dansyu.com/"
+    },
+    {
+      "prefecture": "愛媛県",
+      "name": "あすの会（東温例会「さくらの会」）",
+      "url": "https://sites.google.com/view/asunokai0628?usp=sharing",
+      "note": "独立自助グループ"
+    },
+    {
       "prefecture": "高知県",
       "name": "高知県断酒新生会",
       "url": "https://kochi-shinseikai.com/",
@@ -197,6 +213,12 @@
       "prefecture": "大分県",
       "name": "一般社団法人大分県断酒連合会",
       "url": "https://oitaken-dansyu-rengokai.jimdofree.com/"
+    },
+    {
+      "prefecture": "宮崎県",
+      "name": "一般社団法人宮崎県断酒友の会 日向支部（日向断酒会）",
+      "url": "https://www.instagram.com/_u/hyugadanshukai883",
+      "note": "公式Instagram"
     },
     {
       "prefecture": "沖縄県",

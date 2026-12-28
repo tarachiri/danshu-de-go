@@ -40,11 +40,11 @@ test('canonicalと主要内部リンクを備える', () => {
   }
 });
 
-test('断酒会公式サイト40団体を都道府県別に掲載し、未確認県を明記する', () => {
+test('断酒会公式サイト44団体を都道府県別に掲載し、未確認県を明記する', () => {
   const official = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'official_danshu_sites.json'), 'utf8'));
-  assert.equal(official.sites.length, 40);
+  assert.equal(official.sites.length, 44);
   for (const site of official.sites) assert.match(HTML, new RegExp(site.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.equal((HTML.match(/公式サイト未確認/g) || []).length, 20);
+  assert.equal((HTML.match(/公式サイト未確認/g) || []).length, 17);
   assert.match(HTML, /仮サイト（新組織構築中）/);
   assert.match(HTML, /高知県断酒連合会の構成団体/);
 });
@@ -52,4 +52,15 @@ test('断酒会公式サイト40団体を都道府県別に掲載し、未確認
 test('リンク切れと確定した参照元を掲載しない', () => {
   const { BROKEN_SOURCE_URLS } = require('../scripts/generate_sources_page');
   for (const url of BROKEN_SOURCE_URLS) assert.doesNotMatch(HTML, new RegExp(url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+});
+
+test('参照元欄は出典元のサイト名で表示し、一般名でぼかさない', () => {
+  const items = [...HTML.matchAll(/<span class="source-type">([^<]+)<\/span><a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  assert.ok(items.length > 0);
+  for (const [, label, , name] of items) {
+    assert.equal(label, '出典');
+    assert.ok(!['公式サイト', '公式カレンダー', '公開情報の参照元'].includes(name), name);
+  }
+  assert.match(HTML, />ソーバーネット<\/a>/);
+  assert.match(HTML, /出典元のサイト名で表示しています/);
 });

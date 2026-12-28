@@ -10,6 +10,7 @@ const VENUES_PATH = path.join(ROOT, 'venues.json');
 const OUTPUT_DIR = path.join(ROOT, 'sources');
 const OUTPUT_PATH = path.join(OUTPUT_DIR, 'index.html');
 const OFFICIAL_SITES_PATH = path.join(__dirname, 'official_danshu_sites.json');
+const SOURCE_SITE_NAMES_PATH = path.join(__dirname, 'source_site_names.json');
 
 // 2026-12-28に全件確認し、404・410・DNS解決不可・接続タイムアウトで
 // リンク切れと確定した参照元。403・401・503・証明書エラー等の判定保留は含めない。
@@ -55,14 +56,38 @@ const PREFECTURE_SLUGS = {
   '熊本県':'kumamoto','大分県':'oita','宮崎県':'miyazaki','鹿児島県':'kagoshima','沖縄県':'okinawa',
 };
 
-const TYPE_LABELS = {
-  official: '公式サイト',
-  calendar: '公式カレンダー',
-  official_calendar: '公式カレンダー',
-  official_pdf: '公式予定表・PDF',
-  official_site: '公開情報の参照元',
-  submitted: '提供情報の確認先',
-};
+// 参照元欄は出典の記録なので、「公式サイト」等の一般名ではなく
+// 実際に例会情報を取得した出典元のサイト名を表示する。
+// URLごとのサイト名は source_site_names.json に持ち、
+// ソーバーネットのように同一サイトのページが多数あるものはドメインでまとめる。
+function siteName(url, names = {}) {
+  const candidates = [url, url.replaceAll('&amp;', '&')];
+  for (const candidate of candidates) {
+    if (names[candidate]) return names[candidate];
+  }
+  let hostname = '';
+  try { hostname = new URL(url).hostname.toLowerCase(); } catch { return url; }
+  if (hostname === 'addiction-peer.net' || hostname.endsWith('.addiction-peer.net')) return 'ソーバーネット';
+  if (hostname === 'calendar.google.com') return 'Googleカレンダー';
+  if (hostname.endsWith('facebook.com')) return 'Facebook';
+  if (hostname === 'x.com' || hostname.endsWith('twitter.com')) return 'X';
+  const knownDomains = {
+    'kochi-shinseikai.com': '高知県断酒新生会',
+    'www.saitama-danshu.or.jp': '公益社団法人埼玉県断酒新生会',
+    'saitama-danshu.or.jp': '公益社団法人埼玉県断酒新生会',
+    'danshu-heian.net': '京都府断酒平安会',
+    'www.zdrfukuoka.jp': '一般社団法人福岡県断酒連合会',
+    'www.fukuoka-dansh.com': '福岡県断酒協議会',
+    'fukuoka-dansh.com': '福岡県断酒協議会',
+    'nara-danren.com': '奈良県断酒連合会',
+    'shigadansyu.com': '滋賀県断酒同友会',
+    'www.tokyo-danshu.or.jp': '特定非営利活動法人東京断酒新生会',
+    'www.kagawa-dansyu.com': '公益社団法人香川県断酒会',
+    'kagawa-dansyu.com': '公益社団法人香川県断酒会',
+  };
+  if (knownDomains[hostname]) return knownDomains[hostname];
+  return hostname;
+}
 
 function escapeHtml(value) {
   return String(value)
@@ -85,11 +110,6 @@ function normalizePublicUrl(raw) {
   } catch {
     return null;
   }
-}
-
-function sourceLabel(types) {
-  const labels = [...types].map(type => TYPE_LABELS[type] || '公開情報の参照元');
-  return [...new Set(labels)].join('・');
 }
 
 function collectSources(venues) {
@@ -137,19 +157,19 @@ function renderOfficialList(sites) {
   }).join('')}</ul>`;
 }
 
-function renderSourceList(sources) {
+function renderSourceList(sources, names = {}) {
   if (sources.size === 0) {
     return '<p class="empty">公開できる情報源URLは現在整理中です。例会情報がないという意味ではありません。</p>';
   }
-  return `<ul class="source-list">${[...sources.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, 'ja'))
-    .map(([url, types]) => {
+  return `<ul class="source-list">${[...sources.keys()]
+    .sort((a, b) => siteName(a, names).localeCompare(siteName(b, names), 'ja') || a.localeCompare(b, 'ja'))
+    .map(url => {
       const safeUrl = escapeHtml(url);
-      return `<li><span class="source-type">${escapeHtml(sourceLabel(types))}</span><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a></li>`;
+      return `<li><span class="source-type">出典</span><a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(siteName(url, names))}</a><span class="source-url">${safeUrl}</span></li>`;
     }).join('')}</ul>`;
 }
 
-function renderPage(byPrefecture, officialByPrefecture = collectOfficialSites({ sites: [] })) {
+function renderPage(byPrefecture, officialByPrefecture = collectOfficialSites({ sites: [] }), sourceSiteNames = {}) {
   const totalSources = new Set([...byPrefecture.values()].flatMap(sources => [...sources.keys()])).size;
   const navigation = PREFECTURES.map(prefecture =>
     `<li><a href="#${PREFECTURE_SLUGS[prefecture]}">${prefecture}</a></li>`
@@ -165,7 +185,7 @@ function renderPage(byPrefecture, officialByPrefecture = collectOfficialSites({ 
       <h3>断酒会公式サイト</h3>
       ${renderOfficialList(official)}
       <h3>例会情報の参照元（出典記録）</h3>
-      ${renderSourceList(sources)}
+      ${renderSourceList(sources, sourceSiteNames)}
       <p class="pref-links"><a href="/meetings/${PREFECTURE_SLUGS[prefecture]}/">${prefecture}の例会予定を見る</a></p>
     </section>`;
   }).join('\n');
@@ -187,7 +207,7 @@ function renderPage(byPrefecture, officialByPrefecture = collectOfficialSites({ 
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.75}
     header{background:var(--navy);padding:12px 16px}header a{color:#fff;font-weight:700;text-decoration:none}main{width:min(960px,calc(100% - 24px));margin:24px auto 48px}.panel,.prefecture{background:#fff;border-radius:12px;padding:clamp(18px,4vw,32px);box-shadow:0 3px 16px rgba(22,33,62,.07)}
     h1{margin:0;font-size:clamp(26px,6vw,38px);line-height:1.35}h2{margin:0 0 12px;font-size:24px;border-bottom:2px solid var(--line)}a{color:var(--red);overflow-wrap:anywhere}.lead,.note,.empty{color:var(--muted)}.note{background:#fff7df;border-left:5px solid #d49a00;padding:12px 16px}
-    .pref-nav ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;padding:0;list-style:none}.pref-nav a{display:block;padding:7px;text-align:center;border:1px solid var(--line);border-radius:8px;text-decoration:none}.summary{font-weight:700}.prefecture{margin-top:16px;scroll-margin-top:12px}h3{margin:22px 0 8px;font-size:18px}.official-list{padding-left:1.25rem}.official-list li+li{margin-top:8px}.official-note{display:block;color:var(--muted);font-size:.88rem}.source-list{padding-left:1.25rem}.source-list li+li{margin-top:12px}.source-type{display:block;color:var(--muted);font-size:.88rem;font-weight:700}.pref-links{margin:18px 0 0}.pref-links a{font-weight:700}footer{text-align:center;color:var(--muted);padding:0 16px 32px;font-size:14px}
+    .pref-nav ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;padding:0;list-style:none}.pref-nav a{display:block;padding:7px;text-align:center;border:1px solid var(--line);border-radius:8px;text-decoration:none}.summary{font-weight:700}.prefecture{margin-top:16px;scroll-margin-top:12px}h3{margin:22px 0 8px;font-size:18px}.official-list{padding-left:1.25rem}.official-list li+li{margin-top:8px}.official-note{display:block;color:var(--muted);font-size:.88rem}.source-list{padding-left:1.25rem}.source-list li+li{margin-top:12px}.source-type{display:block;color:var(--muted);font-size:.88rem;font-weight:700}.source-url{display:block;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}.pref-links{margin:18px 0 0}.pref-links a{font-weight:700}footer{text-align:center;color:var(--muted);padding:0 16px 32px;font-size:14px}
   </style>
 </head>
 <body>
@@ -195,7 +215,7 @@ function renderPage(byPrefecture, officialByPrefecture = collectOfficialSites({ 
   <main>
     <section class="panel">
       <h1>例会情報の出典・確認先</h1>
-      <p class="lead">全国の断酒会公式サイトを都道府県別にまとめたリンク集です。県庁・精神保健福祉センター等の行政ページは公式サイト欄には載せず、例会情報の参照元（出典記録）として分けて掲載しています。</p>
+      <p class="lead">全国の断酒会公式サイトを都道府県別にまとめたリンク集です。県庁・精神保健福祉センター等の行政ページは公式サイト欄には載せず、例会情報の参照元（出典記録）として分けて掲載しています。参照元欄は、断酒でGO!!が例会情報をどこから取得したかという出典の記録で、出典元のサイト名で表示しています。</p>
       <p class="summary">断酒会公式サイト：${officialSites.length}団体／${officialPrefectures}都道府県（和歌山県は仮サイト）<br>公開データから確認できる参照先：${totalSources}件</p>
       <p class="note"><strong>参加前に最新情報をご確認ください。</strong><br>ここに掲載するリンクは情報収集時の参照先です。リンク先の内容や例会予定は変更されることがあります。また、断酒でGO!!は各団体の公式サイトではありません。</p>
       <p>電話番号、投稿者情報、内部確認メモ、未確認の候補URLはこのページに掲載しません。情報源の追加・訂正は<a href="/gogo-submit.html">情報提供フォーム</a>からお知らせください。</p>
@@ -214,8 +234,9 @@ function main() {
   if (!Array.isArray(venues)) throw new Error('venues.jsonの形式が配列ではありません');
   const byPrefecture = collectSources(venues);
   const officialByPrefecture = collectOfficialSites(JSON.parse(fs.readFileSync(OFFICIAL_SITES_PATH, 'utf8')));
+  const sourceSiteNames = JSON.parse(fs.readFileSync(SOURCE_SITE_NAMES_PATH, 'utf8')).names || {};
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  fs.writeFileSync(OUTPUT_PATH, renderPage(byPrefecture, officialByPrefecture), 'utf8');
+  fs.writeFileSync(OUTPUT_PATH, renderPage(byPrefecture, officialByPrefecture, sourceSiteNames), 'utf8');
   const sourceCount = new Set([...byPrefecture.values()].flatMap(sources => [...sources.keys()])).size;
   const officialCount = [...officialByPrefecture.values()].flat().length;
   console.log(`SOURCES_PAGE_OK prefectures=${PREFECTURES.length} official_sites=${officialCount} unique_sources=${sourceCount}`);
@@ -223,4 +244,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { BROKEN_SOURCE_URLS, collectOfficialSites, collectSources, normalizePublicUrl, renderPage };
+module.exports = { BROKEN_SOURCE_URLS, collectOfficialSites, collectSources, normalizePublicUrl, renderPage, siteName };
