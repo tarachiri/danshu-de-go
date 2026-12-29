@@ -101,6 +101,8 @@ const Schedule = {
         entries.push({
           id: v.id,
           meeting_name: m.name,
+          display_name: window.FamilyMap ? window.FamilyMap.displayName(m) : (m.display_name || m.name),
+          family_label: window.FamilyMap ? window.FamilyMap.familyLabel(m) : '',
           next_date: m.next_date,
           start_time: m.start_time,
           end_time: m.end_time,
@@ -327,7 +329,7 @@ const Schedule = {
         <div class="sch-time-end">${this._formatTime(e.end_time)}</div>
       </div>
       <div class="sch-info">
-        <div class="sch-name">${e.meeting_name}</div>
+        <div class="sch-name">${e.family_label ? '🏠 ' : ''}${e.display_name || e.meeting_name}${e.family_label ? '（'+e.family_label+'）' : ''}</div>
         ${dateTimeStr ? `<div class="sch-datetime">${dateTimeStr}</div>` : ''}
         <div class="sch-loc">📍 ${e.address || ''}</div>
       </div>

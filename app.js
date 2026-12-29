@@ -96,15 +96,7 @@ function isCurrentCalendarMonth(dateText) {
 
 
 /* iPhone 0.9.16 pin specification, shared by browser and LINE. */
-function dgoPinCategory(m){
-  const explicit=String(m.categoryRaw||m.category||'');
-  if(['家族','女性','相談会','本人向け'].includes(explicit))return explicit;
-  const n=String(m.displayMeetingName||m.name||m.meeting_name||'');
-  if(m.family||[true,1,'1'].includes(m.family_meeting)||m.meeting_type==='家族会'||n.includes('家族')||n.includes('白菊'))return '家族';
-  if(['女性','婦人','アメシスト','ぴぁトーク','オリーブの会','ひまわり'].some(k=>n.includes(k)))return '女性';
-  if(n.includes('相談'))return '相談会';
-  return '本人向け';
-}
+function dgoPinCategory(m){ return FamilyMap.categoryOf(m); }
 function dgoPinSpec(date,start,category,today,special=null,warning=false){
   const delta=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)?Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000):null;
   const colors=['#BF382B','#E06659','#F29E94'],opacity=[1,.78,.55];
@@ -249,8 +241,8 @@ function buildPopup(v) {
   let headName, headEmoji, headLabel;
   if (meetings) {
     const first = meetings[0];
-    headName  = first.name || v.facility_name || '例会場';
-    headEmoji = typeEmoji[first.meeting_type] || '';
+    headName  = FamilyMap.displayName(first) || v.facility_name || '例会場';
+    headEmoji = FamilyMap.isFamilyMeeting(first) ? '🏠' : (typeEmoji[first.meeting_type] || '');
     // 大見出しバッジ：has_exception か next_date で判定（4分類）
     if (first.has_exception) {
       if (first.exc_type === 'cancel') {
@@ -321,7 +313,7 @@ function buildPopup(v) {
       }
       const cardColor = badgeColors[cardLabel] || '#555';
       const cardText  = badgeTexts[cardLabel]  || '開催予定あり';
-      const mEmoji    = typeEmoji[m.meeting_type] || '';
+      const mEmoji    = FamilyMap.isFamilyMeeting(m) ? '🏠' : (typeEmoji[m.meeting_type] || '');
 
       // 日付・時刻
       const timeStr = m.start_time ? `${m.start_time}〜${m.end_time || ''}` : '';
@@ -337,7 +329,7 @@ function buildPopup(v) {
         <div class="meeting-card">
           <div class="meeting-card-header">
             <span class="popup-badge" style="background:${cardColor};font-size:11px;padding:2px 7px;">${cardText}</span>
-            <span class="meeting-card-name">${mEmoji ? mEmoji + ' ' : ''}${m.name}</span>
+            <span class="meeting-card-name">${mEmoji ? mEmoji + ' ' : ''}${escapeHtml(FamilyMap.displayName(m))}${FamilyMap.familyLabel(m) ? ' <small>（'+FamilyMap.familyLabel(m)+'）</small>' : ''}</span>
           </div>
           ${!m.has_exception && dateStr ? `<div class="popup-date" style="color:${cardColor}">📅 ${dateStr} ${timeStr}</div>` : ''}
           ${!m.has_exception && m.recurrence ? `<div class="popup-recurrence">🔁 ${m.recurrence}</div>` : ''}
@@ -421,7 +413,7 @@ function buildSheetMeetingGroup(m) {
     venue_change: '📌 会場変更', exception: '⚠️ 要確認'
   };
 
-  const mEmoji = typeEmoji[m.meeting_type] || '';
+  const mEmoji = FamilyMap.isFamilyMeeting(m) ? '🏠' : (typeEmoji[m.meeting_type] || '');
   const dates = getUpcomingDates(m);
   const note = meetingDisplayNote(m);
 
@@ -468,7 +460,7 @@ function buildSheetMeetingGroup(m) {
 
   return `
     <div class="sheet-meeting-group">
-      <div class="sheet-meeting-name">${mEmoji ? mEmoji + ' ' : ''}${m.name}${favBtn}</div>
+      <div class="sheet-meeting-name">${mEmoji ? mEmoji + ' ' : ''}${escapeHtml(FamilyMap.displayName(m))}${FamilyMap.familyLabel(m) ? ' <small>（'+FamilyMap.familyLabel(m)+'）</small>' : ''}${favBtn}</div>
       ${m.recurrence ? `<div class="sheet-meeting-recurrence">🔁 ${m.recurrence}${m.start_time ? '　' + m.start_time + '〜' + (m.end_time||'') : ''}</div>` : ''}
       <div class="sheet-upcoming-list">${itemsHTML}</div>
       ${!m.has_exception && note ? `<div class="sheet-verify-banner">📢 ${escapeHtml(note)}</div>` : ''}

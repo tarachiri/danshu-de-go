@@ -7,16 +7,35 @@
 
   const DEFAULT_WINDOW_DAYS = 30;
 
-  function isFamilyMeeting(meeting) {
-    if (!meeting) return false;
-
-    // 確認済み分類に加え、名称に「家族」がある例会も家族向けマップへ出す。
-    // 2026-09-29に運用方針として確定。「本人・家族会」等の混在名称も含む。
-    // family_meeting の整備状況にかかわらず、名称判定は正式ルールとして残す。
-    if (Number(meeting.family_meeting) === 1) return true;
-    if (String(meeting.meeting_type || '') === '家族') return true;
-    return /家族/.test(`${meeting.name || ''} ${meeting.group_name || ''}`);
+  function isFamilyMeeting(m) {
+    if (!m) return false;
+    const n=String(m.name||m.displayMeetingName||m.meeting_name||'');
+    return [true,1,'1'].includes(m.family) || Number(m.family_meeting)===1 || ['家族','家族会'].includes(String(m.meeting_type||m.type||'')) ||
+      String(m.category||m.categoryRaw||'')==='家族' || /家族|白菊/.test(n+' '+String(m.group_name||''));
   }
+  function familyAudience(m) {
+    if (!isFamilyMeeting(m)) return '';
+    if (m.family_audience || m.familyAudience) return m.family_audience || m.familyAudience;
+    const n=String(m.name||m.displayMeetingName||m.meeting_name||'').normalize('NFKC');
+    if (/記念大会|研修|講演|フォーラム|セミナー|学習|イベント/.test(n)) return 'family_event';
+    if (/家族(?:のみ|だけ)/.test(n)) return 'family_only';
+    if (/本人.*家族|家族.*本人|(?:定例会|小例会|例会)\s*[/・･、＆&]\s*家族|合同例会/.test(n)) return 'joint';
+    return 'family';
+  }
+  function categoryOf(m) {
+    if (isFamilyMeeting(m)) return '家族';
+    const explicit=String(m.categoryRaw||m.category||'');
+    if (['女性','相談会','本人向け'].includes(explicit)) return explicit;
+    const n=String(m.displayMeetingName||m.name||m.meeting_name||'').normalize('NFKC');
+    if (/女性|婦人|アメシスト|ぴぁトーク|オリーブの会/.test(n)||/^ひまわりの会(?:\(女性のみ\))?$/.test(n)) return '女性';
+    if (n.includes('相談')) return '相談会';
+    return '本人向け';
+  }
+  function familyLabel(m) {
+    return ({family:'家族対象',joint:'本人・家族',family_only:'家族のみ',family_event:'家族向け行事'})[familyAudience(m)] || '';
+  }
+  function displayName(m) { return String(m.display_name||m.displayName||m.name||''); }
+
 
   function addDays(date, days) {
     const result = new Date(`${date}T00:00:00Z`);
@@ -87,7 +106,7 @@
 
   return {
     DEFAULT_WINDOW_DAYS,
-    isFamilyMeeting,
+    isFamilyMeeting, categoryOf, familyAudience, familyLabel, displayName,
     meetingsWithinWindow,
     withEffectiveOccurrence
   };

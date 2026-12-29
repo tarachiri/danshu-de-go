@@ -9,6 +9,7 @@ const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 let today='2027-01-01';
 const context=vm.createContext({
+  FamilyMap:require('../js/family-map.js'),
   PinSchedule:{jstNow:()=>({date:today})}, window:{},
   SpecialEvents:{findAllForVenue:()=>[]}
 });
@@ -48,7 +49,7 @@ test('病院・不定期・季節の具体的注意を維持',()=>{
 test('日程未定は明示し地図入口の全体注意を維持',()=>{
  both({...ordinary,next_date:null},{},o=>assert.match(o,/日程未定/));
  assert.match(html,/必ず公式サイトか責任者に確認してから行ってください/);
- assert.match(html,/app\.js\?v=20261229-medical-map/);
+ assert.match(html,/app\.js\?v=20261229-family-policy/);
 });
 test('全国データの明示的変更は該当月に日時・注記を両方表示',()=>{
  const venues=JSON.parse(fs.readFileSync(path.join(root,'venues.json'),'utf8'));
