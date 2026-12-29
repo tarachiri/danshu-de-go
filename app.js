@@ -167,6 +167,23 @@ function formatDate(d) {
   return labelStr ? `${labelStr}（${mm}/${dd} ${day}曜）` : `${mm}/${dd}（${day}曜）`;
 }
 
+// 通常の開催予定に一律の注意書きを繰り返さない。具体的な注意だけを表示。
+function venueDisplayNotice(v) {
+  const note = String(v.info_notice || '').trim();
+  if (note.replace(/[。．.]$/, '') === '最新情報は主催団体にご確認ください') return '';
+  return note;
+}
+function venueSeasonalNotice(v) {
+  const meetings = v.meetings || [];
+  return Number(v.needs_verification) === 1 &&
+    (v.facility_name === 'あおぞら例会' || meetings.some(m => m.name === 'あおぞら例会'))
+    ? 'この例会は季節や天候により開催地が変わる場合があります。' : '';
+}
+function meetingDisplayNote(m) {
+  return (m.has_exception || m.recurrence === '日程・会場変更')
+    ? String(m.exc_note || '').trim() : '';
+}
+
 function buildPopup(v) {
   // ── 定数 ──────────────────────────────────────────
   const badgeColors = {
@@ -255,24 +272,12 @@ function buildPopup(v) {
     ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}" target="_blank" class="popup-link map-link" style="color:#000">🗺️経路を<br>調べる</a>`
     : '';
 
-  // ── 連続404時の案内文言（公式リンクの代わり） ──
-  const infoNotice = v.info_notice
-    ? `<div class="popup-verify">ℹ️ ${v.info_notice}</div>`
-    : '';
-
-  // ── needs_verification 警告（会場単位） ──────────
-  let verifyNotice = '';
-  if (Number(v.needs_verification) === 1) {
-    const url = v.official_url || '';
-    const isAozora = headName === 'あおぞら例会';
-    const msg = isAozora
-      ? 'この例会は季節や天候により開催地が変わる場合があります。'
-      : 'この例会の日程は変更になる場合があります。';
-    const urlLine = url
-      ? `<a href="${url}" target="_blank" rel="noopener" class="verify-link">公式サイト</a>`
-      : '';
-    verifyNotice = `<div class="popup-verify">⚠️ ${msg}${urlLine ? urlLine + 'で要確認' : '事前に確認を'}</div>`;
-  }
+  const notice = venueDisplayNotice(v);
+  const season = venueSeasonalNotice(v);
+  const infoNotice = notice
+    ? `<div class="popup-verify">ℹ️ ${escapeHtml(notice)}</div>` : '';
+  const verifyNotice = season
+    ? `<div class="popup-verify">⚠️ ${escapeHtml(season)}</div>` : '';
 
   // ── 例会カード生成 ────────────────────────────────
   let meetingsHTML = '';
@@ -281,12 +286,6 @@ function buildPopup(v) {
     : null;
   if (currentMonthMeetings && currentMonthMeetings.length > 0) {
     meetingsHTML = currentMonthMeetings.map(m => {
-      // 日付指定の公式iCal/PDFではなく、例会原本の曜日・週から算出した予定だけに表示する。
-      // 会場単位のneeds_verificationとは別に、開催予定ごとの根拠を利用する。
-      const isCalculatedSchedule = ['official_schedule_calculated', 'recurrence_calculated'].includes(m.date_basis);
-      const scheduleVerifyNotice = isCalculatedSchedule
-        ? `<div class="popup-verify">⚠️ この例会の日程は変更になる場合があります。${v.official_url ? `<a href="${v.official_url}" target="_blank" rel="noopener" class="verify-link">公式サイト</a>で確認してください` : '事前に確認してください'}</div>`
-        : '';
       // カードごとバッジ（4分類：中止 / 日程変更 / 会場変更 / その他要確認）
       let cardLabel;
       if (m.has_exception) {
@@ -311,8 +310,9 @@ function buildPopup(v) {
       const dateStr = formatDate(m.next_date);
 
       // ⚠️ 例外ノート（カードごと）
-      const excNote = (m.has_exception && m.exc_note)
-        ? `<div class="popup-exception-note">📢 ${m.exc_note}</div>`
+      const note = meetingDisplayNote(m);
+      const excNote = note
+        ? `<div class="popup-exception-note">📢 ${escapeHtml(note)}</div>`
         : '';
 
       return `
@@ -323,7 +323,6 @@ function buildPopup(v) {
           </div>
           ${!m.has_exception && dateStr ? `<div class="popup-date" style="color:${cardColor}">📅 ${dateStr} ${timeStr}</div>` : ''}
           ${!m.has_exception && m.recurrence ? `<div class="popup-recurrence">🔁 ${m.recurrence}</div>` : ''}
-          ${scheduleVerifyNotice}
           ${excNote}
         </div>`;
     }).join('');
@@ -406,10 +405,7 @@ function buildSheetMeetingGroup(m) {
 
   const mEmoji = typeEmoji[m.meeting_type] || '';
   const dates = getUpcomingDates(m);
-  const isCalculatedSchedule = ['official_schedule_calculated', 'recurrence_calculated'].includes(m.date_basis);
-  const scheduleVerifyNotice = isCalculatedSchedule
-    ? `<div class="sheet-verify-banner">⚠️ この例会の日程は変更になる場合があります。事前に公式サイトで確認してください。</div>`
-    : '';
+  const note = meetingDisplayNote(m);
 
   let itemsHTML;
   if (m.has_exception) {
@@ -427,7 +423,7 @@ function buildSheetMeetingGroup(m) {
     itemsHTML = `
       <div class="sheet-upcoming-item">
         <span class="sheet-date-badge" style="background:${badgeColors[cardLabel]}">${badgeTexts[cardLabel]}</span>
-        ${m.exc_note ? `<span class="sheet-exception-note">📢 ${m.exc_note}</span>` : ''}
+        ${note ? `<span class="sheet-exception-note">📢 ${escapeHtml(note)}</span>` : ''}
       </div>`;
   } else if (dates.length === 0) {
     itemsHTML = `
@@ -457,7 +453,7 @@ function buildSheetMeetingGroup(m) {
       <div class="sheet-meeting-name">${mEmoji ? mEmoji + ' ' : ''}${m.name}${favBtn}</div>
       ${m.recurrence ? `<div class="sheet-meeting-recurrence">🔁 ${m.recurrence}${m.start_time ? '　' + m.start_time + '〜' + (m.end_time||'') : ''}</div>` : ''}
       <div class="sheet-upcoming-list">${itemsHTML}</div>
-      ${scheduleVerifyNotice}
+      ${!m.has_exception && note ? `<div class="sheet-verify-banner">📢 ${escapeHtml(note)}</div>` : ''}
       ${petitHpLink}
     </div>`;
 }
@@ -468,23 +464,12 @@ function buildSheetContent(v) {
 
   const meetings = (v.meetings && v.meetings.length > 0) ? v.meetings : null;
 
-  let verifyBanner = '';
-  if (Number(v.needs_verification) === 1) {
-    const url = v.official_url || '';
-    const isAozora = (v.facility_name === 'あおぞら例会' || (meetings && meetings[0] && meetings[0].name === 'あおぞら例会'));
-    const msg = isAozora
-      ? 'この例会は季節や天候により開催地が変わる場合があります。'
-      : 'この例会の日程は変更になる場合があります。';
-    verifyBanner = `
-      <div class="sheet-verify-banner">
-        ⚠️ ${msg}
-        ${url ? `<a href="${url}" target="_blank" rel="noopener">公式サイト</a>で要確認` : '事前に確認を'}
-      </div>`;
-  }
-
-  const infoNoticeBanner = v.info_notice
-    ? `<div class="sheet-verify-banner">ℹ️ ${v.info_notice}</div>`
-    : '';
+  const notice = venueDisplayNotice(v);
+  const season = venueSeasonalNotice(v);
+  const verifyBanner = season
+    ? `<div class="sheet-verify-banner">⚠️ ${escapeHtml(season)}</div>` : '';
+  const infoNoticeBanner = notice
+    ? `<div class="sheet-verify-banner">ℹ️ ${escapeHtml(notice)}</div>` : '';
 
   const hasFallbackSchedule = Boolean(
     v.fallback_meeting_name || v.fallback_next_date || v.fallback_schedule
