@@ -48,7 +48,7 @@ test('病院・不定期・季節の具体的注意を維持',()=>{
 test('日程未定は明示し地図入口の全体注意を維持',()=>{
  both({...ordinary,next_date:null},{},o=>assert.match(o,/日程未定/));
  assert.match(html,/必ず公式サイトか責任者に確認してから行ってください/);
- assert.match(html,/app\.js\?v=20261229-specific-notices/);
+ assert.match(html,/app\.js\?v=20261229-medical-map/);
 });
 test('全国データの明示的変更は該当月に日時・注記を両方表示',()=>{
  const venues=JSON.parse(fs.readFileSync(path.join(root,'venues.json'),'utf8'));
@@ -57,6 +57,7 @@ test('全国データの明示的変更は該当月に日時・注記を両方�
   if(m.next_date)today=m.next_date;
   for(const fn of context.render){
    const out=fn({...v,meetings:[m]});
+   if (!out) { assert(context.isMapMedicalVenue(v)); continue; }
    assert.doesNotMatch(out,/この例会の日程は変更になる場合があります/);
    if(m.recurrence==='日程・会場変更'&&!m.has_exception&&m.exc_note&&m.next_date){
      assert(out.includes(m.exc_note.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')));

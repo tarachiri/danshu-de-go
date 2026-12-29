@@ -184,7 +184,25 @@ function meetingDisplayNote(m) {
     ? String(m.exc_note || '').trim() : '';
 }
 
+/* 医療機関の例会データは保持し、地図・地図カードだけから除外する。 */
+function isMapMedicalVenue(v) {
+  if (!v) return false;
+  const name=String(v.facility_name || v.venue || '').normalize('NFKC').replace(/\s+/g,'');
+  const address=String(v.address || '').normalize('NFKC').replace(/\s+/g,'');
+  const id=String(v.id ?? String(v.key || '').split(':')[0]);
+  // 非医療名称だが、公式資料で院内会場と確認済み。IDだけでは判定しない。
+  if ((id==='1558' && name.includes('地域活動支援センター') && address.includes('弓削病院内')) ||
+      (id==='1223' && name.includes('岡山医療生協会館'))) return true;
+  // 施設名の医療機関語。例会名の「病院」は会場を証明しないため参照しない。
+  if (/(?:病院|病棟|日赤|ホスピタル|医療センター|医療院|クリニック|診療所|医院)(?:前|跡地|跡|近く|付近|向かい|入口|バス停|駅)/.test(name)) return false;
+  return /(?:病院|病棟|日赤|ホスピタル|医療センター|医療院|クリニック|診療所|医院)/.test(name) ||
+    /(?:病院|ホスピタル|医療センター|診療所|クリニック)(?:内|敷地内)/.test(address);
+}
+function mapVisibleVenues(venues) {
+  return venues.filter(v => !isMapMedicalVenue(v));
+}
 function buildPopup(v) {
+  if (isMapMedicalVenue(v)) return '';
   // ── 定数 ──────────────────────────────────────────
   const badgeColors = {
     today:       '#C0392B',
@@ -459,6 +477,7 @@ function buildSheetMeetingGroup(m) {
 }
 
 function buildSheetContent(v) {
+  if (isMapMedicalVenue(v)) return '';
   let addr = v.address || '';
   addr = addr.replace(/^.*〒\d{3}-\d{4}\s*/, '').replace(/,?\s*日本.*$/, '').trim();
 
@@ -583,7 +602,7 @@ function closeEventPoster() {
 function renderSpecialEventAnnouncements() {
   const container = document.getElementById('special-event-announcements');
   if (!container) return;
-  const upcoming = SpecialEvents.findFeaturedForVenues(VENUES);
+  const upcoming = SpecialEvents.findFeaturedForVenues(mapVisibleVenues(VENUES));
 
   if (upcoming.length === 0) {
     container.replaceChildren();
@@ -612,6 +631,7 @@ function renderSpecialEventAnnouncements() {
 }
 
 function openVenueSheet(v) {
+  if (isMapMedicalVenue(v)) return;
   closeMenuSheet();
   const sheet = document.getElementById('bottom-sheet');
   const overlay = document.getElementById('sheet-overlay');
@@ -683,7 +703,7 @@ function findMarkerByCoords(lat, lng) {
 // 座標から最寄りvenueデータを探す（findMarkerByCoordsのvenues.json版）
 function findVenueByCoords(lat, lng) {
   let best = null, bestD = Infinity;
-  (window.VENUES || []).forEach(v => {
+  mapVisibleVenues(window.VENUES || []).forEach(v => {
     if (!v.lat || !v.lng) return;
     const d = Math.abs(v.lat - lat) + Math.abs(v.lng - lng);
     if (d < bestD) { bestD = d; best = v; }
@@ -693,6 +713,11 @@ function findVenueByCoords(lat, lng) {
 
 // マーカージャンプ
 function jumpToMarker(id, lat, lng, name) {
+  const known=(window.VENUES || []).find(v=>String(v.id)===String(id));
+  if (isMapMedicalVenue(known || {facility_name:name})) {
+    if (typeof showToast === 'function') showToast('医療機関の例会はマップに表示しません。例会一覧でご確認ください。');
+    return;
+  }
   if (!lat || !lng) return;
   switchTab('map');
   currentMode = 'explore';
@@ -975,7 +1000,7 @@ function jumpToVenueFromUrl() {
   if (!venueId) return;
 
   const venue = VENUES.find(v => String(v.id) === String(venueId));
-  if (!venue || !venue.lat || !venue.lng) return;
+  if (!venue || isMapMedicalVenue(venue) || !venue.lat || !venue.lng) return;
 
   setTimeout(() => {
     jumpToMarker(venue.id, venue.lat, venue.lng, venue.facility_name || venue.meeting_name || '');
@@ -1012,7 +1037,7 @@ function applyFilters() {
   let familyMeetingCount = 0;
   let familyVenueCount = 0;
   let specialOnlyVenueCount = 0;
-  VENUES.forEach(v => {
+  mapVisibleVenues(VENUES).forEach(v => {
     if (!v.lat || !v.lng) return;
 
     const familyVenue = familyMapActive ? FamilyMap.withEffectiveOccurrence(v) : null;
@@ -1054,7 +1079,7 @@ function applyFilters() {
 
 
 let todayCount=0, tomorrowCount=0, dayafterCount=0;
-  VENUES.forEach(v => {
+  mapVisibleVenues(VENUES).forEach(v => {
     const pinVenue = PinSchedule.withEffectiveOccurrence(v);
     if (!pinVenue) return;
     const l = getDateLabel(pinVenue.next_date);
@@ -1065,7 +1090,7 @@ let todayCount=0, tomorrowCount=0, dayafterCount=0;
   document.getElementById('count-today').textContent = todayCount;
   document.getElementById('count-tomorrow').textContent = tomorrowCount;
   document.getElementById('count-dayafter').textContent = dayafterCount;
-  const totalMeetings = VENUES.reduce((sum, v) => sum + (v.meetings ? v.meetings.length : 0), 0);
+  const totalMeetings = mapVisibleVenues(VENUES).reduce((sum, v) => sum + (v.meetings ? v.meetings.length : 0), 0);
   const headerEl = document.getElementById('total-count');
   if (headerEl) {
     headerEl.classList.toggle('family-count', familyMapActive);
