@@ -934,17 +934,34 @@ function initVenues() {
   const totalEl = document.getElementById('total-count');
   if (totalEl) totalEl.textContent = '例会情報を読込中…';
   window.setSplashProgress && window.setSplashProgress(30, '例会情報を取得中...');
-  const venuesRequest = fetch('venues.json')
-    .then(r => {
-      if (!r.ok) throw new Error(`venues.json HTTP ${r.status}`);
-      const lm = r.headers.get('Last-Modified');
-      if(lm){
-        const d = new Date(lm);
-        const label = d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");
-        const f = document.getElementById("footer-updated");
-        if(f) f.textContent = "更新: "+label;
-      }
-      return r.json();
+  // 本体（tyo）が止まっても例会情報が見られるよう、取得失敗時は
+  // GitHub Pagesのバックアップから取り直す。タイムアウトは応答ヘッダが
+  // 返るまで（3秒）に限定し、回線が遅いだけの誤切替を避ける。
+  const fetchVenuesJson = (url) => {
+    const controller = ('AbortController' in window) ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 3000) : null;
+    return fetch(url, controller ? { signal: controller.signal } : undefined)
+      .then(r => {
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error(`venues.json HTTP ${r.status} (${url})`);
+        const lm = r.headers.get('Last-Modified');
+        if(lm){
+          const d = new Date(lm);
+          const label = d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0");
+          const f = document.getElementById("footer-updated");
+          if(f) f.textContent = "更新: "+label;
+        }
+        return r.json();
+      })
+      .catch(err => {
+        if (timer) clearTimeout(timer);
+        throw err;
+      });
+  };
+  const venuesRequest = fetchVenuesJson('venues.json')
+    .catch(err => {
+      console.warn('venues.json fetch失敗、バックアップから取得します:', err);
+      return fetchVenuesJson('https://pages-backup.nukadokonokai.com/venues.json');
     });
   const eventsRequest = fetch('special_events.json', { cache: 'no-cache' })
     .then(r => {
